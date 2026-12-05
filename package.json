@@ -1,0 +1,33 @@
+{
+  "name": "local-vpn-web-mcp",
+  "version": "1.0.0",
+  "description": "Local MCP web access through the host PC's VPN, IP and system DNS",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "local-vpn-web-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "test": "npm run build && node --test test/*.test.js",
+    "smoke": "npm run build && node scripts/smoke-mcp.js",
+    "smoke:http": "npm run build && node scripts/smoke-http.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "cheerio": "^1.2.0",
+    "ipaddr.js": "^2.2.0",
+    "undici": "^8.14.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

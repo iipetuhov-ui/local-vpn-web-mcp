@@ -1,0 +1,31 @@
+[Unit]
+Description=Local VPN Web MCP (Streamable HTTP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=local-vpn-web-mcp
+Group=local-vpn-web-mcp
+WorkingDirectory=/opt/local-vpn-web-mcp
+Environment=NODE_ENV=production
+Environment=MCP_TRANSPORT=http
+Environment=MCP_HTTP_HOST=127.0.0.1
+Environment=MCP_HTTP_PORT=8769
+EnvironmentFile=/etc/local-vpn-web-mcp.env
+ExecStart=/usr/bin/node /opt/local-vpn-web-mcp/dist/index.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

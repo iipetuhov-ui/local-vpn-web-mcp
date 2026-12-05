@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "local-vpn-web": {
+      "command": "C:\\Windows\\System32\\cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "C:\\Users\\User\\OneDrive\\Documents\\Kimi\\Workspaces\\MCP\\local-vpn-web-mcp\\start.cmd"
+      ],
+      "env": {
+        "MCP_ALLOW_PRIVATE_NETWORK": "false",
+        "MCP_MAX_RESPONSE_BYTES": "2000000",
+        "MCP_REQUEST_TIMEOUT_MS": "30000"
+      }
+    }
+  }
+}

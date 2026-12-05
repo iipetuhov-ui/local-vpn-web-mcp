@@ -49,3 +49,27 @@ jobs:
             -o UserKnownHostsFile="$RUNNER_TEMP/deploy-ssh/known_hosts" \
             -p "$MCP_DEPLOY_PORT" \
             "$MCP_DEPLOY_USER@$MCP_DEPLOY_HOST" github-actions
+
+      - name: Send Telegram deployment status
+        if: always()
+        env:
+          MCP_DEPLOY_SSH_KEY: ${{ secrets.MCP_DEPLOY_SSH_KEY }}
+          MCP_DEPLOY_HOST_KEY: ${{ secrets.MCP_DEPLOY_HOST_KEY }}
+          MCP_DEPLOY_HOST: ${{ secrets.MCP_DEPLOY_HOST }}
+          MCP_DEPLOY_PORT: ${{ secrets.MCP_DEPLOY_PORT }}
+          MCP_DEPLOY_USER: ${{ secrets.MCP_DEPLOY_USER }}
+          DEPLOY_STATUS: ${{ job.status }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/notify-ssh"
+          printf '%s\n' "$MCP_DEPLOY_SSH_KEY" > "$RUNNER_TEMP/notify-ssh/id_ed25519"
+          chmod 600 "$RUNNER_TEMP/notify-ssh/id_ed25519"
+          printf '%s\n' "$MCP_DEPLOY_HOST_KEY" > "$RUNNER_TEMP/notify-ssh/known_hosts"
+          ssh \
+            -i "$RUNNER_TEMP/notify-ssh/id_ed25519" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/notify-ssh/known_hosts" \
+            -p "$MCP_DEPLOY_PORT" \
+            "$MCP_DEPLOY_USER@$MCP_DEPLOY_HOST" \
+            "notify $DEPLOY_STATUS $GITHUB_SHA $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            || echo "Telegram notification failed; preserving deployment result"

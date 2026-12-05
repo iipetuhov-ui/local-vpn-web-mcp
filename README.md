@@ -214,3 +214,16 @@ node scripts/verify-remote.js
 ```
 
 Не публикуйте реальный токен в репозитории, логах, Issue или скриншотах. `npm run smoke:http` проверяет HTTP‑режим локально, включая 401 без токена и полный MCP‑сеанс.
+
+## Автоматический production‑деплой
+
+Workflow `.github/workflows/deploy.yml` запускается после каждого push в `main` и вручную через `workflow_dispatch`.
+
+Pipeline:
+
+1. Устанавливает зависимости и выполняет тесты, включая HTTP MCP smoke test.
+2. Подключается к серверу по SSH с отдельным ключом и строгой проверкой host key.
+3. Обновляет серверный checkout до `origin/main`, повторяет тесты и собирает production dependencies.
+4. Перезапускает только `local-vpn-web-mcp`, ожидает healthcheck и откатывает commit при неудаче.
+
+Параллельные production‑деплои сериализуются через GitHub `concurrency` и серверный `flock`. SSH‑ключ ограничен forced command и не предоставляет интерактивный shell или произвольный root‑доступ. Секреты деплоя хранятся в GitHub Actions Secrets и не входят в репозиторий.

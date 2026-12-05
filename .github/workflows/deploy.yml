@@ -1,0 +1,51 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: local-vpn-web-mcp-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/smoke-http.js
+
+      - name: Configure restricted deployment key
+        env:
+          MCP_DEPLOY_SSH_KEY: ${{ secrets.MCP_DEPLOY_SSH_KEY }}
+          MCP_DEPLOY_HOST_KEY: ${{ secrets.MCP_DEPLOY_HOST_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/deploy-ssh"
+          printf '%s\n' "$MCP_DEPLOY_SSH_KEY" > "$RUNNER_TEMP/deploy-ssh/id_ed25519"
+          chmod 600 "$RUNNER_TEMP/deploy-ssh/id_ed25519"
+          printf '%s\n' "$MCP_DEPLOY_HOST_KEY" > "$RUNNER_TEMP/deploy-ssh/known_hosts"
+
+      - name: Deploy and verify production health
+        env:
+          MCP_DEPLOY_HOST: ${{ secrets.MCP_DEPLOY_HOST }}
+          MCP_DEPLOY_PORT: ${{ secrets.MCP_DEPLOY_PORT }}
+          MCP_DEPLOY_USER: ${{ secrets.MCP_DEPLOY_USER }}
+        run: |
+          ssh \
+            -i "$RUNNER_TEMP/deploy-ssh/id_ed25519" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/deploy-ssh/known_hosts" \
+            -p "$MCP_DEPLOY_PORT" \
+            "$MCP_DEPLOY_USER@$MCP_DEPLOY_HOST" github-actions
